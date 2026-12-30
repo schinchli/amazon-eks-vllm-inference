@@ -1,6 +1,6 @@
 # Real-time LLM inference with vLLM on Amazon EKS
 
-Companion code for the write-up: [We load-tested an inference-ready Amazon EKS cluster. GPU memory was not the limit.](blog-post.md)
+Companion code for the write-up: [My GPU had memory to spare. vLLM still made 64 requests wait.](blog-post.md)
 
 It builds an Amazon EKS cluster from the `inference-ready-cluster` blueprint in [awslabs/ai-on-eks](https://github.com/awslabs/ai-on-eks), adds a tainted Karpenter GPU pool, serves Qwen 3 1.7B with vLLM, and measures what one 24 GB GPU can do.
 
@@ -17,7 +17,7 @@ One `g5.2xlarge` (NVIDIA A10G), 256 output tokens per request, measured inside t
 | 128 | 106 ms | 4,799 |
 | 320 (64 queued) | 396 ms | 5,237 |
 
-vLLM stopped at 256 running requests (`max_num_seqs`) with the KV cache 43 percent full. GPU memory was not the limit.
+vLLM stopped at 256 running requests (`max_num_seqs`) with the KV cache less than half full (43 percent in Prometheus, 47 percent when polled directly). GPU memory was not the limit. The write-up shows how to predict which limit you will hit first.
 
 ## Cost warning
 

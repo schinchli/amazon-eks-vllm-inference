@@ -1,14 +1,14 @@
 # Publishing metadata
 
-**Title:** We load-tested an inference-ready Amazon EKS cluster. GPU memory was not the limit.
+**Title:** My GPU had memory to spare. vLLM still made 64 requests wait.
 
-**Subtitle:** How a 320-request benchmark on g5.2xlarge hit max_num_seqs = 256 at 43% KV cache, plus the awslabs/ai-on-eks gotchas to fix before production.
+**Subtitle:** I sent 320 concurrent requests to one g5.2xlarge on Amazon EKS, and a queue formed with the KV cache only 43% full. Here's the limit I hit, the math that predicts it, and the gotchas to fix before production.
 
-**SEO title:** Deploying real-time LLM inference with vLLM on an inference-ready Amazon EKS cluster
+**SEO title:** Why vLLM on Amazon EKS queues requests at 43% KV cache
 
 ## Alternative titles
 
-1. **Pain point:** 256 Running, 64 Queued, KV Cache Half Empty: Sizing vLLM on Amazon EKS
+1. **Pain point:** We load-tested an inference-ready Amazon EKS cluster. GPU memory was not the limit.
 2. **Curiosity:** What One 24 GB GPU Can Really Serve: vLLM on Amazon EKS, Measured
 3. **Stack-specific SEO:** Deploy vLLM on Amazon EKS with ai-on-eks, Karpenter GPU NodePools, and Terraform
 4. **Cost and scale:** From Pending Pod to First Token in Six Minutes: GPU Autoscaling with Karpenter
@@ -20,7 +20,7 @@
 
 ## SEO meta description
 
-Deploy Qwen 3 with vLLM on Amazon EKS using Terraform and Karpenter. Includes measured GPU memory, KV cache sizing, and the metrics to watch.
+I load-tested vLLM on Amazon EKS. Requests queued at 43% KV cache. See the wall, the formula that predicts it, and the cost per million tokens.
 
 ## Closing question
 
