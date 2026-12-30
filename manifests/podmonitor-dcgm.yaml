@@ -1,0 +1,16 @@
+# Prometheus only picks up monitors labelled release=kube-prometheus-stack.
+# At the pinned commit the stack has no monitor for vLLM Deployments or for the DCGM exporter.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: dcgm-exporter
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dcgm-exporter
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s

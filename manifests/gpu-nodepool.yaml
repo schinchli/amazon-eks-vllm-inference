@@ -1,0 +1,49 @@
+# GPU NodePool for the inference-ready cluster (Karpenter 1.15, API karpenter.sh/v1).
+#
+# The blueprint already installs a NodePool called "gpu": weight 10, G family newer than
+# generation 4, empty nodes kept for up to an hour. This pool has a higher weight, so Karpenter
+# tries it first. If it is out of capacity or at its limits, the upstream pool can still be used.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: gpu-inference-pool
+spec:
+  weight: 50
+  template:
+    metadata:
+      labels:
+        accelerator: nvidia
+        ai-on-eks.io/amiFamily: bottlerocket
+    spec:
+      # EC2NodeClass "gpu" is created by the blueprint: Bottlerocket, 300 GiB gp3 data volume,
+      # SOCI parallel image pull, private subnets. Reuse it instead of defining another.
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: gpu
+      # Pods that request nvidia.com/gpu get the matching toleration from the
+      # ExtendedResourceToleration admission controller, which EKS enables.
+      taints:
+        - key: nvidia.com/gpu
+          value: "true"
+          effect: NoSchedule
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand", "spot"]
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: ["g5.2xlarge", "g5.4xlarge", "g6e.2xlarge"]
+        # Single-AZ placement. All three types are offered in us-east-1b.
+        # On InsufficientInstanceCapacity, swap us-east-1b for another AZ from your VPC output.
+        # Change this if you change the region. Remove it to prefer capacity over locality.
+        - key: topology.kubernetes.io/zone
+          operator: In
+          values: ["us-east-1b"]
+  limits:
+    cpu: 64
+    memory: 256Gi
+    nvidia.com/gpu: 4
+  disruption:
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: 5m
